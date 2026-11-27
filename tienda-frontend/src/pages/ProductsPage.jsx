@@ -7,6 +7,7 @@ import {
   updateProduct,
   deleteProduct
 } from '../services/productService';
+import { createOrder } from '../services/orderService';
 import { useAuth } from '../context/AuthContext';
 
 const EMPTY = { name: '', price: '', stock: '' };
@@ -31,6 +32,12 @@ export default function ProductsPage() {
   // Eliminación
   const [deleteId, setDeleteId] = useState(null);
   const [deleting, setDeleting] = useState(false);
+
+  // Compra para CLIENTE
+  const [buyingProduct, setBuyingProduct] = useState(null);
+  const [buyQuantity, setBuyQuantity] = useState(1);
+  const [buyError, setBuyError] = useState('');
+  const [purchasing, setPurchasing] = useState(false);
 
   const showAlert = (msg, type = 'success') => {
     if (alertTimer.current) {
@@ -229,6 +236,56 @@ export default function ProductsPage() {
     }
   };
 
+  // Compra para CLIENTE
+  const openBuyModal = (product) => {
+    setBuyingProduct(product);
+    setBuyQuantity(1);
+    setBuyError('');
+  };
+
+  const handleBuy = async () => {
+    const qty = Number(buyQuantity);
+    if (!Number.isInteger(qty) || qty <= 0) {
+      setBuyError('La cantidad debe ser un número entero mayor a 0');
+      return;
+    }
+    if (qty > buyingProduct.stock) {
+      setBuyError(`Solo hay ${buyingProduct.stock} unidades disponibles en stock`);
+      return;
+    }
+
+    setPurchasing(true);
+    setBuyError('');
+
+    try {
+      const res = await createOrder({
+        clientName: user?.username || 'cliente',
+        items: [
+          {
+            productId: Number(buyingProduct.id),
+            quantity: qty
+          }
+        ]
+      });
+
+      const createdOrder = res.data;
+      showAlert(
+        `¡Pedido #${createdOrder.id} realizado con éxito por S/ ${Number(createdOrder.total).toFixed(2)}!`,
+        'success'
+      );
+      setBuyingProduct(null);
+      await load();
+    } catch (err) {
+      const msg =
+        err.response?.data?.message ||
+        err.message ||
+        'Error al procesar la compra';
+      setBuyError(msg);
+    } finally {
+      setPurchasing(false);
+    }
+  };
+
   return (
     <>
       <Navbar />
@@ -273,7 +330,7 @@ export default function ProductsPage() {
                   <th>Nombre</th>
                   <th>Precio</th>
                   <th>Stock</th>
-                  {isAdmin && <th>Acciones</th>}
+                  <th>Acciones</th>
                 </tr>
               </thead>
 
@@ -281,7 +338,7 @@ export default function ProductsPage() {
                 {products.length === 0 && (
                   <tr>
                     <td
-                      colSpan={isAdmin ? 5 : 4}
+                      colSpan={5}
                       style={{
                         textAlign: 'center',
                         color: 'var(--text-muted)',
@@ -325,8 +382,8 @@ export default function ProductsPage() {
                       </span>
                     </td>
 
-                    {isAdmin && (
-                      <td>
+                    <td>
+                      {isAdmin ? (
                         <div
                           style={{
                             display: 'flex',
@@ -355,8 +412,26 @@ export default function ProductsPage() {
                             🗑️ Eliminar
                           </button>
                         </div>
-                      </td>
-                    )}
+                      ) : (
+                        <button
+                          className={`btn ${
+                            product.stock > 0
+                              ? 'btn-primary'
+                              : 'btn-ghost'
+                          }`}
+                          style={{
+                            padding: '0.35rem 0.85rem',
+                            fontSize: '0.875rem'
+                          }}
+                          disabled={product.stock === 0}
+                          onClick={() => openBuyModal(product)}
+                        >
+                          {product.stock > 0
+                            ? '🛍️ Comprar'
+                            : 'Agotado'}
+                        </button>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -567,6 +642,160 @@ export default function ProductsPage() {
                   : 'Sí, eliminar'}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de compra para CLIENTE */}
+      {buyingProduct && (
+        <div
+          className="modal-overlay"
+          onClick={() => {
+            if (!purchasing) setBuyingProduct(null);
+          }}
+        >
+          <div
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="buy-modal-title"
+            onClick={(e) => e.stopPropagation()}
+            style={{ maxWidth: 440 }}
+          >
+            <h2 id="buy-modal-title" className="modal-title">
+              🛍️ Realizar Pedido
+            </h2>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleBuy();
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '1rem',
+                  marginTop: '0.8rem'
+                }}
+              >
+                <div
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.03)',
+                    padding: '0.85rem 1rem',
+                    borderRadius: '8px',
+                    border: '1px solid var(--border)'
+                  }}
+                >
+                  <div
+                    style={{
+                      fontWeight: 600,
+                      fontSize: '1.05rem',
+                      color: 'var(--text-primary)'
+                    }}
+                  >
+                    {buyingProduct.name}
+                  </div>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      marginTop: '0.4rem',
+                      color: 'var(--text-secondary)',
+                      fontSize: '0.9rem'
+                    }}
+                  >
+                    <span>
+                      Precio:{' '}
+                      <strong style={{ color: 'var(--cyan)' }}>
+                        S/ {Number(buyingProduct.price).toFixed(2)}
+                      </strong>
+                    </span>
+                    <span>
+                      Stock disponible:{' '}
+                      <strong>{buyingProduct.stock} uds</strong>
+                    </span>
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="buy-quantity">Cantidad a comprar:</label>
+                  <input
+                    id="buy-quantity"
+                    type="number"
+                    min="1"
+                    max={buyingProduct.stock}
+                    step="1"
+                    className={`form-control ${buyError ? 'error' : ''}`}
+                    value={buyQuantity}
+                    disabled={purchasing}
+                    autoFocus
+                    onChange={(e) => {
+                      setBuyQuantity(e.target.value);
+                      setBuyError('');
+                    }}
+                  />
+                  {buyError && (
+                    <span className="form-error">{buyError}</span>
+                  )}
+                </div>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    padding: '0.75rem 1rem',
+                    background: 'rgba(0, 212, 255, 0.08)',
+                    borderRadius: '8px',
+                    border: '1px solid rgba(0, 212, 255, 0.2)'
+                  }}
+                >
+                  <span
+                    style={{
+                      fontWeight: 600,
+                      color: 'var(--text-secondary)'
+                    }}
+                  >
+                    Total a pagar:
+                  </span>
+                  <span
+                    style={{
+                      fontSize: '1.25rem',
+                      fontWeight: 700,
+                      color: 'var(--cyan)'
+                    }}
+                  >
+                    S/{' '}
+                    {(Number(buyQuantity) > 0
+                      ? Number(buyQuantity) * Number(buyingProduct.price)
+                      : 0
+                    ).toFixed(2)}
+                  </span>
+                </div>
+              </div>
+
+              <div className="modal-actions" style={{ marginTop: '1.25rem' }}>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => setBuyingProduct(null)}
+                  disabled={purchasing}
+                >
+                  Cancelar
+                </button>
+
+                <button
+                  id="btn-confirm-buy"
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={purchasing}
+                >
+                  {purchasing ? 'Procesando…' : 'Confirmar Pedido'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
