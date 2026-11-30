@@ -32,7 +32,7 @@ El sistema es el núcleo operativo de una tienda que comercializa productos tecn
 
 4. **Ciclo de Vida del Pedido y Reposición de Inventario:**
    * **Actualización de estado:** Permite transicionar el pedido de `PENDIENTE` a `PAGADO`.
-   * **Cancelación con retorno de stock:** Si un cliente o administrador cancela un pedido (`POST /cancel`), el sistema **devuelve automáticamente las unidades de vuelta al inventario**, recuperando el stock disponible de los productos de forma inmediata.
+   * **Cancelación con retorno de stock:** Si el administrador cancela un pedido (`POST /cancel`), el sistema **devuelve automáticamente las unidades de vuelta al inventario**, recuperando el stock disponible de los productos de forma inmediata.
 
 ---
 
@@ -40,7 +40,7 @@ El sistema es el núcleo operativo de una tienda que comercializa productos tecn
 
 ### ¿Quién usa el sistema?
 * **Administradores de la tienda:** Gestionan el catálogo de productos (CRUD), supervisan pedidos y gestionan pagos y cancelaciones.
-* **Clientes de la tienda:** Consultan el catálogo de productos disponibles en tiempo real.
+* **Clientes de la tienda:** Consultan el catálogo de productos disponibles en tiempo real y realizan sus compras desde el catálogo (cada compra genera un pedido y descuenta el stock).
 
 ### ¿Qué necesidad resuelve?
 En una tienda pequeña o mediana, la gestión manual de pedidos suele ocasionar pérdidas por:
@@ -76,7 +76,7 @@ A continuación se detalla el inventario completo de herramientas, frameworks y 
 | **Java** | `17` (LTS) | Lenguaje Base | Plataforma de programación y compilación del backend. |
 | **Spring Boot** | `3.3.0` | Framework Core | Servidor Tomcat embebido, inyección de dependencias y configuración automática. |
 | **Spring Web (MVC)** | `3.3.0` | Framework Web | Controladores RESTful (`@RestController`), endpoints JSON y negociación HTTP. |
-| **Spring Security** | `6.x` | Seguridad | Filtro sin estado (stateless), autorización por roles (`ADMIN`, `CLIENTE`) y configuración CORS para `localhost:5173`. |
+| **Spring Security** | `6.x` | Seguridad | Filtro sin estado (stateless), autorización por roles (`ADMIN`, `CLIENTE`) y configuración CORS para `localhost:5173` y `localhost:4173`. |
 | **JJWT (io.jsonwebtoken)** | `0.12.6` | Seguridad JWT | Emisión, firma criptográfica HMAC-SHA256 y verificación de tokens Bearer. |
 | **Jakarta Validation** | `3.0` | Validación | Restricciones de validación sobre DTOs (`@NotBlank`, `@Positive`, `@Min`). |
 | **Spring Data JPA** | `3.3.0` | Persistencia / ORM | Repositorios (`JpaRepository`), transacciones atómicas (`@Transactional`) y consultas JPQL optimizadas (`LEFT JOIN FETCH`). |
@@ -89,10 +89,10 @@ A continuación se detalla el inventario completo de herramientas, frameworks y 
 | :--- | :---: | :--- | :--- |
 | **MySQL Server** | `8.0+` | SGBD Relacional | Base de datos principal (`tienda_pedidos`) para persistencia de usuarios, catálogo y órdenes. |
 | **MySQL Connector/J** | `8.3.0` | Driver JDBC | Conexión de bajo nivel entre Spring Boot y MySQL. |
-| **H2 Database** | `2.2.x` | BD en Memoria | Entorno aislado para pruebas automatizadas sin afectar la BD MySQL real. |
-| **JUnit 5 & Mockito** | `5.10` / `5.11` | Testing Unitario | Suite de 32 pruebas automatizadas bajo metodología TDD. |
+| **H2 Database** | `2.2.x` | BD en Memoria | Entorno aislado para pruebas automatizadas sin afectar la BD MySQL real, y base de la demo local (perfil `h2`). |
+| **JUnit 5 & Mockito** | `5.10` / `5.11` | Testing Unitario | Suite de 34 pruebas automatizadas bajo metodología TDD. |
 | **Spring Test / MockMvc**| `3.3.0` | Testing Integración | Verificación de contratos HTTP y respuestas JSON en controladores. |
-| **Postman / Newman** | `v10+` / `v6+` | Pruebas de API | Colección automatizada con 15 solicitudes y 30 assertions (100% aprobadas). |
+| **Postman / Newman** | `v10+` / `v6+` | Pruebas de API | Colección automatizada con 16 solicitudes y 30 assertions (100% aprobadas). |
 | **Git / GitHub** | `2.x` | Control de Versiones | Historial progresivo de 10 commits descriptivos para APF3. |
 
 ---
@@ -108,7 +108,8 @@ A continuación se detalla el inventario completo de herramientas, frameworks y 
   * CRUD visual completo de productos (crear, listar, editar con modal y eliminar).
   * Creación y gestión de pedidos con selección dinámica de catálogo, validación de stock y cálculo de totales.
   * Manejo integral de errores HTTP visibles en pantalla: `400 Bad Request` (stock insuficiente), `401 Unauthorized` (credenciales inválidas o expiración), `403 Forbidden` (pantalla de acceso denegado) y `404 Not Found`.
-  * Configuración global de CORS en el backend Spring Boot para habilitar comunicación segura con `http://localhost:5173`.
+  * Configuración global de CORS en el backend Spring Boot para habilitar comunicación segura con `http://localhost:5173` (desarrollo) y `http://localhost:4173` (vista previa de producción).
+  * Compra directa para el rol `CLIENTE` desde el catálogo de productos.
 
 ### 3.1. Organización Modular del Frontend
 
@@ -183,8 +184,8 @@ tienda-frontend/src/
 ### 🍎 Módulo de Productos (`/api/products`)
 | Método | URI | Permiso | Descripción | Código HTTP |
 | :--- | :--- | :---: | :--- | :---: |
-| **GET** | `/api/products` | Público / Todos | Listar catálogo completo de productos | `200 OK` |
-| **GET** | `/api/products/{id}` | Público / Todos | Consultar producto por su ID | `200 OK` |
+| **GET** | `/api/products` | `ADMIN` y `CLIENTE` | Listar catálogo completo de productos (requiere JWT; sin token responde `401`) | `200 OK` |
+| **GET** | `/api/products/{id}` | `ADMIN` y `CLIENTE` | Consultar producto por su ID (inexistente: `404`) | `200 OK` |
 | **POST** | `/api/products` | `ADMIN` | Crear nuevo producto con precio y stock | `201 Created` |
 | **PUT** | `/api/products/{id}` | `ADMIN` | Modificar datos de producto existente | `200 OK` |
 | **DELETE** | `/api/products/{id}` | `ADMIN` | Eliminar producto del inventario | `200 OK` |
@@ -194,21 +195,33 @@ tienda-frontend/src/
 | :--- | :--- | :---: | :--- | :---: |
 | **GET** | `/api/orders` | `ADMIN` | Listar todos los pedidos con sus detalles | `200 OK` |
 | **GET** | `/api/orders/{id}` | `ADMIN` | Consultar detalle de un pedido específico | `200 OK` |
-| **POST** | `/api/orders` | Todos | Crear orden, verificar stock y descontar unidades | `201 Created` |
-| **PUT** | `/api/orders/{id}/status` | `ADMIN` | Cambiar estado del pedido a `PAGADO` | `200 OK` |
+| **POST** | `/api/orders` | `ADMIN` y `CLIENTE` | Crear orden, verificar stock y descontar unidades (stock insuficiente: `400`) | `201 Created` |
+| **PUT** | `/api/orders/{id}/status?status=PAGADO` | `ADMIN` | Cambiar el estado del pedido. Valores permitidos: `PENDIENTE`, `PAGADO`, `CANCELADO`. Sin el parámetro o con un valor inválido responde `400`; un pedido cancelado no se puede reactivar (`409`) | `200 OK` |
 | **POST** | `/api/orders/{id}/cancel` | `ADMIN` | Cancelar orden y reponer existencias en inventario | `200 OK` |
 
 ---
 
 ## 🚀 6. Instrucciones para Ejecutar y Validar
 
+> **Requisitos:** Java 17, Maven y Node.js. La demo con H2 no necesita instalar ninguna base de datos.
+
+**Inicio rápido (Windows):** en la raíz del proyecto hay scripts que ejecutan los comandos de abajo con doble clic:
+
+| Script | Qué hace |
+| :--- | :--- |
+| `iniciar-backend-h2.bat` | Backend con base de datos H2 en memoria (**recomendado para la demo**) |
+| `1-iniciar-backend.bat` | Backend con MySQL (requiere MySQL corriendo) |
+| `2-iniciar-frontend.bat` | Frontend React + Vite |
+| `3-correr-pruebas.bat` | Pruebas del backend y del frontend |
+
 ### 6.1. Iniciar el Backend (Spring Boot)
 1. **Opción A (Con base de datos en memoria H2 - listo para probar sin instalar nada):**
    ```powershell
    mvn spring-boot:run "-Dspring-boot.run.profiles=h2"
    ```
+   Los datos se reinician en cada arranque: siempre se cargan los mismos 4 productos y los usuarios demo.
 2. **Opción B (Con MySQL):**
-   Asegurarse de que el servicio MySQL esté corriendo con la base de datos `tienda_pedidos` y ejecutar:
+   Asegurarse de que el servicio MySQL esté corriendo con la base de datos `tienda_pedidos` y ejecutar (usa por defecto la conexión de `application.properties`; se puede sobrescribir con las variables de entorno `DB_USER`, `DB_PASSWORD` y `JWT_SECRET`):
    ```powershell
    mvn spring-boot:run
    ```
@@ -222,23 +235,24 @@ tienda-frontend/src/
    npm run dev
    ```
 2. Abrir el navegador en: `http://localhost:5173`.
+3. El frontend se comunica con el backend en `http://localhost:8080`, por lo que ambos deben ejecutarse en la misma máquina.
 
 ### 6.3. Credenciales Demo Preconfiguradas
 | Rol | Usuario | Contraseña | Permisos |
 | :--- | :---: | :---: | :--- |
 | **ADMIN** | `admin` | `admin123` | Acceso total: CRUD de productos, ver pedidos, pagarlos y cancelarlos. |
-| **CLIENTE** | `cliente` | `cliente123` | Acceso restringido: Solo lectura del catálogo de productos. |
+| **CLIENTE** | `cliente` | `cliente123` | Acceso restringido: consultar el catálogo y comprar productos. No accede a `/orders` ni al CRUD de productos. |
 
 ---
 
 ## 🧪 7. Pruebas Automatizadas y Códigos de Error HTTP
 
 ### 7.1. Pruebas Unitarias de Backend (JUnit 5 + TDD)
-Para ejecutar las 32 pruebas automatizadas del backend:
+Para ejecutar las 34 pruebas automatizadas del backend:
 ```powershell
 mvn test
 ```
-Resultado: **`BUILD SUCCESS`** (100% de pruebas aprobadas sin fallos: 32 tests passed).
+Resultado: **`BUILD SUCCESS`** (100% de pruebas aprobadas sin fallos: 34 tests passed).
 
 ### 7.2. Pruebas Unitarias de Frontend (Vitest + React Testing Library)
 Para ejecutar las pruebas automatizadas del frontend:
@@ -249,14 +263,14 @@ npm test
 Resultado: **`18 passed`** (100% de pruebas aprobadas). Incluye renderizado, CRUD y rechazo de stock/cantidades decimales y negativas, además de las rutas protegidas por rol (`PrivateRoute`), la configuración de rutas de `App` y la navegación del `Navbar` según el rol.
 
 ### 7.3. Suite Automatizada en Postman (Newman)
-Para correr la colección de 15 solicitudes y 30 comprobaciones:
+Con el backend en ejecución (preferiblemente con el perfil `h2`), correr la colección de 16 solicitudes y 30 comprobaciones:
 ```powershell
 npx newman run postman_collection.json --delay-request 200
 ```
 Resultado: **`30 passed, 0 failed`**.
 
-### 7.3. Demostración de Errores HTTP Solicitados en la Rúbrica
-* **`401 Unauthorized`:** Ingresar credenciales erróneas en `/login` $\rightarrow$ La interfaz muestra aviso de usuario/clave inválidos.
+### 7.4. Demostración de Errores HTTP Solicitados en la Rúbrica
+* **`401 Unauthorized`:** Ingresar credenciales erróneas en `/login` $\rightarrow$ La interfaz muestra el aviso *"Usuario o contraseña incorrectos. Verifica tus datos e inténtalo nuevamente."*.
 * **`400 Bad Request`:** Intentar crear un pedido con cantidad mayor al stock disponible $\rightarrow$ El backend rechaza la transacción y el frontend muestra alerta roja con el mensaje *"Stock insuficiente"*.
 * **`403 Forbidden`:** Iniciar sesión como `cliente` e intentar acceder manualmente a `http://localhost:5173/orders` $\rightarrow$ La guardia de rutas redirige a la pantalla `/forbidden` (Acceso Denegado).
 * **`404 Not Found`:** Consultar un producto inexistente (`GET /api/products/0`) $\rightarrow$ Retorna objeto JSON estructurado con estado 404.
@@ -286,8 +300,18 @@ Resultado: **`30 passed, 0 failed`**.
 | **Rutas y navegación** | React Router DOM 7 | Implementación de rutas públicas y protegidas. La ruta `/login` permite iniciar sesión, `/products` muestra el catálogo y `/orders` permite gestionar pedidos según los permisos del usuario. |
 | **Cliente HTTP** | Axios 1.21 | Integración del frontend con la API REST de Spring Boot mediante solicitudes GET, POST, PUT y DELETE. Se implementaron interceptores para enviar automáticamente el token JWT y gestionar errores HTTP. |
 | **Testing Frontend** | Vitest + React Testing Library | Herramientas destinadas a comprobar el funcionamiento de componentes, formularios y validaciones. Se revisaron restricciones de campos obligatorios, precios, cantidades y operaciones del catálogo y pedidos. |
-| **Backend** | Java 21 + Spring Boot 3.3 | Desarrollo de una API REST organizada en capas Controller, Service y Repository. Implementación de la lógica de negocio para administrar productos, procesar pedidos y controlar la disponibilidad del inventario. |
+| **Backend** | Java 17 + Spring Boot 3.3 | Desarrollo de una API REST organizada en capas Controller, Service y Repository. Implementación de la lógica de negocio para administrar productos, procesar pedidos y controlar la disponibilidad del inventario. |
 | **Seguridad** | Spring Security + JWT (JJWT 0.12) | Implementación de autenticación mediante tokens Bearer y autorización basada en roles ADMIN y CLIENTE. Se protegieron los endpoints y se configuraron respuestas HTTP 401 y 403 ante accesos no autorizados. |
 | **Persistencia / ORM** | Spring Data JPA + Hibernate | Gestión de entidades y operaciones sobre la base de datos mediante repositorios JPA. Se implementó la persistencia de productos, usuarios y pedidos, incluyendo validaciones de stock y reglas de negocio. |
 | **Base de datos** | H2 en memoria / MySQL | Utilización de H2 como base de datos temporal para las pruebas locales, con compatibilidad MySQL. Se verificaron las tablas PRODUCTS, ORDERS, ORDER_ITEMS y USERS, así como los registros creados desde el frontend. |
 | **Testing Backend** | JUnit 5 + MockMvc | Herramientas para realizar pruebas unitarias y de integración del backend. Se comprobaron respuestas HTTP 400, 401, 403, 404 y 409, además del comportamiento de las operaciones y restricciones del sistema. |
+
+## 10. Decisiones técnicas
+
+* **Arquitectura desacoplada (React + Spring Boot):** el frontend y el backend se comunican solo por API REST con JSON, por lo que cada parte puede desarrollarse, probarse y desplegarse por separado.
+* **Autenticación JWT sin sesiones (stateless):** el backend no guarda sesiones; el frontend guarda el token y el rol en `localStorage` y un interceptor de Axios lo envía como `Authorization: Bearer <token>` en cada petición. Las contraseñas se almacenan con BCrypt.
+* **Autorización por roles en el backend y en el frontend:** `SecurityConfig` protege cada endpoint por rol (`ADMIN` / `CLIENTE`) y `PrivateRoute` protege las rutas de la interfaz; el backend es la barrera real y el frontend mejora la experiencia de usuario.
+* **Operaciones atómicas de stock:** crear y cancelar pedidos usan `@Transactional`, de modo que el descuento o la reposición de stock se confirma por completo o no se aplica.
+* **Errores HTTP centralizados:** `GlobalExceptionHandler` devuelve respuestas JSON uniformes para 400, 401, 404 y 409, que el frontend muestra en pantalla.
+* **Dos bases de datos según el uso:** MySQL como base principal y H2 en memoria (perfil `h2`) para la demo reproducible; las pruebas automatizadas siempre usan H2 y nunca tocan la base real.
+* **Configuración sensible por variables de entorno:** la conexión a la base de datos y el secreto JWT pueden sobrescribirse con `DB_USER`, `DB_PASSWORD` y `JWT_SECRET`.
