@@ -53,7 +53,7 @@ public class GlobalExceptionHandler {
                 .timestamp(LocalDateTime.now())
                 .status(HttpStatus.UNAUTHORIZED.value())
                 .error(HttpStatus.UNAUTHORIZED.getReasonPhrase())
-                .message("Credenciales inválidas")
+                .message("Usuario o contraseña incorrectos. Verifica tus datos e inténtalo nuevamente.")
                 .build();
 
         return new ResponseEntity<>(error, HttpStatus.UNAUTHORIZED);
