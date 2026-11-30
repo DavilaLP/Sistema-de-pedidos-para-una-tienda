@@ -1,4 +1,3 @@
-
 package com.tienda.pedidos.config;
 
 import com.tienda.pedidos.security.JwtAuthFilter;
@@ -194,6 +193,7 @@ public class SecurityConfig {
 
     // ==========================================
     // CONFIGURACIÓN CORS
+    // Desarrollo y preview de producción local
     // ==========================================
 
     @Bean
@@ -202,8 +202,12 @@ public class SecurityConfig {
         CorsConfiguration config =
                 new CorsConfiguration();
 
+        // Permitir frontend en desarrollo y preview
         config.setAllowedOrigins(
-            List.of("http://localhost:5173")
+            List.of(
+                "http://localhost:5173",
+                "http://localhost:4173"
+            )
         );
 
         config.setAllowedMethods(
