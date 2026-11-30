@@ -34,7 +34,7 @@ export default function LoginPage() {
       loginUser(res.data);
       navigate('/products');
     } catch (err) {
-      setServerError(err.message || 'Credenciales inválidas');
+      setServerError(err.message || 'Usuario o contraseña incorrectos. Verifica tus datos e inténtalo nuevamente.');
     } finally {
       setLoading(false);
     }
