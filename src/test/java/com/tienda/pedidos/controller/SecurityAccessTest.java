@@ -72,7 +72,7 @@ class SecurityAccessTest {
         mockMvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\":\"admin\",\"password\":\"incorrecta\"}"))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Credenciales inválidas"));
+                .andExpect(jsonPath("$.message").value("Usuario o contraseña incorrectos. Verifica tus datos e inténtalo nuevamente."));
     }
 
     @Test

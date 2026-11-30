@@ -17,7 +17,9 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.ArrayList;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -54,6 +56,23 @@ public class ValidationTest {
                 .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("El nombre del producto no puede estar vacío")))
                 .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("El precio debe ser un valor positivo")))
                 .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("El stock no puede ser negativo")));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    public void updateOrderStatus_WhenStatusMissing_ShouldReturnBadRequest() throws Exception {
+        mockMvc.perform(put("/api/orders/1/status"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("status")));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    public void getOrder_WhenIdIsNotNumeric_ShouldReturnBadRequest() throws Exception {
+        mockMvc.perform(get("/api/orders/abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
     }
 
     @Test
