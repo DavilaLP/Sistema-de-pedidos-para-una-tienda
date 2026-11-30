@@ -1,8 +1,8 @@
-# 📦 Sistema de Gestión de Inventario y Pedidos para una Tienda
+# Sistema de Gestión de Inventario y Pedidos para una Tienda
 
 Este proyecto es una solución web empresarial desarrollada con **Spring Boot 3 (Java 17)** en el backend y **React 19 + Vite** en el frontend, diseñada para gestionar de forma automatizada y precisa el **catálogo de inventario** de una tienda y el **flujo completo de pedidos de compra**. Corresponde al avance **APF3 (Semana 15)** del curso Desarrollo Web Integrado (UTP).
 
-### 👥 Integrantes del Equipo
+### Integrantes del Equipo
 * **Davila Guerra, Duvan Isai** — Participación: **100%**
 * **Farfan Reyes, Erick Jean Piere** — Participación: **100%**
 * **Ticona Ayqui, Evelyn** — Participación: **100%**
@@ -10,11 +10,11 @@ Este proyecto es una solución web empresarial desarrollada con **Spring Boot 3 
 
 ---
 
-## 🎯 ¿De qué trata el Sistema de Inventario y Pedidos?
+## ¿De qué trata el Sistema de Inventario y Pedidos?
 
 El sistema es el núcleo operativo de una tienda que comercializa productos tecnológicos. Su objetivo principal es resolver la desconexión habitual entre el **inventario físico en almacén** y las **ventas realizadas a los clientes**, garantizando que nunca se venda un producto sin disponibilidad real.
 
-### 🌟 Funcionalidades Clave del Sistema:
+### Funcionalidades Clave del Sistema:
 
 1. **Gestión Integral de Inventario (Catálogo de Productos):**
    * Controla los artículos disponibles, sus precios unitarios y sus niveles de stock en tiempo real.
@@ -36,7 +36,7 @@ El sistema es el núcleo operativo de una tienda que comercializa productos tecn
 
 ---
 
-## 📝 1. Problema y Contexto de Negocio
+## 1. Problema y Contexto de Negocio
 
 ### ¿Quién usa el sistema?
 * **Administradores de la tienda:** Gestionan el catálogo de productos (CRUD), supervisan pedidos y gestionan pagos y cancelaciones.
@@ -52,7 +52,7 @@ Este sistema automatiza estos procesos, descontando stock de manera inmediata al
 
 ---
 
-## 🛠️ 2. Tabla del Stack Tecnológico Completo
+## 2. Tabla del Stack Tecnológico Completo
 
 A continuación se detalla el inventario completo de herramientas, frameworks y librerías utilizadas en la solución, junto con su versión exacta y responsabilidad:
 
@@ -97,7 +97,7 @@ A continuación se detalla el inventario completo de herramientas, frameworks y 
 
 ---
 
-## 📐 3. Evolución del Proyecto por Avances
+## 3. Evolución del Proyecto por Avances
 
 * **APF1 (Semana 5):** API REST inicial, controladores, servicios, repositorio en memoria, arquitectura por capas y pruebas unitarias con TDD.
 * **APF2 (Semana 10):** Persistencia con Spring Data JPA y MySQL, consultas JPQL, transaccionalidad atómica, seguridad Spring Security con roles (`ADMIN`, `CLIENTE`), contraseñas BCrypt, autenticación JWT y suite de Postman.
@@ -149,7 +149,7 @@ tienda-frontend/src/
 
 ---
 
-## 📊 4. Modelo de Clases y Dominio
+## 4. Modelo de Clases y Dominio
 
 ```
 +---------------+ 1        1..* +-------------+
@@ -174,14 +174,14 @@ tienda-frontend/src/
 
 ---
 
-## 🌐 5. Matriz de Endpoints (Backend REST API)
+## 5. Matriz de Endpoints (Backend REST API)
 
-### 🔒 Autenticación (`/auth`)
+### Autenticación (`/auth`)
 | Método | URI | Entrada (JSON) | Respuesta Esperada | Código HTTP |
 | :--- | :--- | :--- | :--- | :---: |
 | **POST** | `/auth/login` | `{"username", "password"}` | Token JWT y datos del usuario | `200 OK` |
 
-### 🍎 Módulo de Productos (`/api/products`)
+### Módulo de Productos (`/api/products`)
 | Método | URI | Permiso | Descripción | Código HTTP |
 | :--- | :--- | :---: | :--- | :---: |
 | **GET** | `/api/products` | `ADMIN` y `CLIENTE` | Listar catálogo completo de productos (requiere JWT; sin token responde `401`) | `200 OK` |
@@ -190,7 +190,7 @@ tienda-frontend/src/
 | **PUT** | `/api/products/{id}` | `ADMIN` | Modificar datos de producto existente | `200 OK` |
 | **DELETE** | `/api/products/{id}` | `ADMIN` | Eliminar producto del inventario | `200 OK` |
 
-### 📦 Módulo de Pedidos (`/api/orders`)
+### Módulo de Pedidos (`/api/orders`)
 | Método | URI | Permiso | Descripción | Código HTTP |
 | :--- | :--- | :---: | :--- | :---: |
 | **GET** | `/api/orders` | `ADMIN` | Listar todos los pedidos con sus detalles | `200 OK` |
@@ -201,7 +201,7 @@ tienda-frontend/src/
 
 ---
 
-## 🚀 6. Instrucciones para Ejecutar y Validar
+## 6. Instrucciones para Ejecutar y Validar
 
 > **Requisitos:** Java 17, Maven y Node.js. La demo con H2 no necesita instalar ninguna base de datos.
 
@@ -245,7 +245,7 @@ tienda-frontend/src/
 
 ---
 
-## 🧪 7. Pruebas Automatizadas y Códigos de Error HTTP
+## 7. Pruebas Automatizadas y Códigos de Error HTTP
 
 ### 7.1. Pruebas Unitarias de Backend (JUnit 5 + TDD)
 Para ejecutar las 34 pruebas automatizadas del backend:
@@ -277,7 +277,7 @@ Resultado: **`30 passed, 0 failed`**.
 
 ---
 
-## 📜 8. Historial de Commits APF3 (Evolución Progresiva)
+## 8. Historial de Commits APF3 (Evolución Progresiva)
 
 | # | Commit Hash | Mensaje de Commit | Descripción |
 |---|:---:|---|---|

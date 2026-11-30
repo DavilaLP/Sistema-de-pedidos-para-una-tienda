@@ -4,7 +4,7 @@
 
 ---
 
-### 👥 Integrantes del Equipo
+### Integrantes del Equipo
 1. **Davila Guerra, Duvan Isai** — Participación: **100%**
 2. **Farfan Reyes, Erick Jean Piere** — Participación: **100%**
 3. **Ticona Ayqui, Evelyn** — Participación: **100%**
