@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "Sistema de Pedidos - APF2",
-    "description": "Pruebas automáticas con JWT e IDs dinámicos. Ejecutar la colección completa en orden.",
+    "name": "Sistema de Pedidos - Entrega Final",
+    "description": "Colección integral de pruebas automatizadas con JWT, roles ADMIN/CLIENTE, validaciones HTTP (400, 401, 403, 404, 409) e IDs dinámicos. Ejecutar en orden.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -11,7 +11,8 @@
     { "key": "jwt_token", "value": "" },
     { "key": "producto_id", "value": "" },
     { "key": "pedido_id", "value": "" },
-    { "key": "cliente_token", "value": "" }
+    { "key": "cliente_token", "value": "" },
+    { "key": "cliente_pedido_id", "value": "" }
   ],
   "auth": {
     "type": "bearer",
@@ -42,7 +43,9 @@
             "exec": [
               "pm.collectionVariables.set('jwt_token', '');",
               "pm.collectionVariables.set('producto_id', '');",
-              "pm.collectionVariables.set('pedido_id', '');"
+              "pm.collectionVariables.set('pedido_id', '');",
+              "pm.collectionVariables.set('cliente_token', '');",
+              "pm.collectionVariables.set('cliente_pedido_id', '');"
             ]
           }
         },
@@ -385,10 +388,10 @@
       ]
     },
     {
-      "name": "14 - Eliminar producto de prueba",
+      "name": "14 - Conflicto al reactivar pedido cancelado (409)",
       "request": {
-        "method": "DELETE",
-        "url": "{{base_url}}/api/products/{{producto_id}}"
+        "method": "PUT",
+        "url": "{{base_url}}/api/orders/{{pedido_id}}/status?status=PAGADO"
       },
       "event": [
         {
@@ -396,9 +399,12 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Eliminar producto responde 200', function () { pm.response.to.have.status(200); });",
-              "pm.test('Confirma la eliminacion', function () {",
-              "  pm.expect(pm.response.json().message).to.include('eliminado');",
+              "pm.test('Reactivar pedido cancelado responde 409', function () { pm.response.to.have.status(409); });",
+              "pm.test('Respuesta 409 tiene estructura correcta', function () {",
+              "  const data = pm.response.json();",
+              "  pm.expect(data.status).to.eql(409);",
+              "  pm.expect(data.error).to.eql('Conflict');",
+              "  pm.expect(data.message).to.include('cancelado');",
               "});"
             ]
           }
@@ -448,6 +454,66 @@
               "  pm.expect(data.status).to.eql(403);",
               "  pm.expect(data.error).to.eql('Forbidden');",
               "  pm.expect(data.message).to.include('permisos');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 - Crear pedido como CLIENTE (201)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{cliente_token}}", "type": "string" }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{base_url}}/api/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"clientName\":\"cliente\",\"items\":[{\"productId\":{{producto_id}},\"quantity\":1}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('CLIENTE puede crear pedido (201)', function () { pm.response.to.have.status(201); });",
+              "pm.test('Pedido de cliente queda PENDIENTE con total correcto', function () {",
+              "  const data = pm.response.json();",
+              "  pm.expect(data.id).to.be.a('number').and.above(0);",
+              "  pm.expect(data.clientName).to.eql('cliente');",
+              "  pm.expect(data.status).to.eql('PENDIENTE');",
+              "  pm.expect(data.total).to.eql(500);",
+              "  pm.collectionVariables.set('cliente_pedido_id', data.id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 - Eliminar producto de prueba",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base_url}}/api/products/{{producto_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Eliminar producto responde 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Confirma la eliminacion', function () {",
+              "  pm.expect(pm.response.json().message).to.include('eliminado');",
               "});"
             ]
           }

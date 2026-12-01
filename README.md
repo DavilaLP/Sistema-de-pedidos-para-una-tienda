@@ -1,6 +1,6 @@
 # Sistema de Gestión de Inventario y Pedidos para una Tienda
 
-Este proyecto es una solución web empresarial desarrollada con **Spring Boot 3 (Java 17)** en el backend y **React 19 + Vite** en el frontend, diseñada para gestionar de forma automatizada y precisa el **catálogo de inventario** de una tienda y el **flujo completo de pedidos de compra**. Corresponde al avance **APF3 (Semana 15)** del curso Desarrollo Web Integrado (UTP).
+Este proyecto es una solución web empresarial desarrollada con **Spring Boot 3 (Java 17)** en el backend y **React 19 + Vite** en el frontend, diseñada para gestionar de forma automatizada y precisa el **catálogo de inventario** de una tienda y el **flujo completo de pedidos de compra**. Corresponde a la **Entrega Final — PROY (Semana 18)** del curso Desarrollo Web Integrado (UTP), consolidando la evolución progresiva de APF1, APF2 y APF3.
 
 ### Integrantes del Equipo
 * **Davila Guerra, Duvan Isai** — Participación: **100%**
@@ -92,8 +92,8 @@ A continuación se detalla el inventario completo de herramientas, frameworks y 
 | **H2 Database** | `2.2.x` | BD en Memoria | Entorno aislado para pruebas automatizadas sin afectar la BD MySQL real, y base de la demo local (perfil `h2`). |
 | **JUnit 5 & Mockito** | `5.10` / `5.11` | Testing Unitario | Suite de 34 pruebas automatizadas bajo metodología TDD. |
 | **Spring Test / MockMvc**| `3.3.0` | Testing Integración | Verificación de contratos HTTP y respuestas JSON en controladores. |
-| **Postman / Newman** | `v10+` / `v6+` | Pruebas de API | Colección automatizada con 16 solicitudes y 30 assertions (100% aprobadas). |
-| **Git / GitHub** | `2.x` | Control de Versiones | Historial progresivo de 10 commits descriptivos para APF3. |
+| **Postman / Newman** | `v10+` / `v6+` | Pruebas de API | Colección automatizada de 17 casos (18 peticiones HTTP incluyendo pre-request de login) y 34 assertions (100% aprobadas). |
+| **Git / GitHub** | `2.x` | Control de Versiones | Historial progresivo continuo desde APF1 hasta la Entrega Final (PROY). |
 
 ---
 
@@ -101,7 +101,7 @@ A continuación se detalla el inventario completo de herramientas, frameworks y 
 
 * **APF1 (Semana 5):** API REST inicial, controladores, servicios, repositorio en memoria, arquitectura por capas y pruebas unitarias con TDD.
 * **APF2 (Semana 10):** Persistencia con Spring Data JPA y MySQL, consultas JPQL, transaccionalidad atómica, seguridad Spring Security con roles (`ADMIN`, `CLIENTE`), contraseñas BCrypt, autenticación JWT y suite de Postman.
-* **APF3 (Semana 15 - Avance Actual):**
+* **APF3 (Semana 15):**
   * Aplicación cliente SPA completa construida con **React + Vite**.
   * Enrutamiento con React Router DOM v7 y rutas privadas (`PrivateRoute`) con protección de acceso por rol (`ADMIN` / `CLIENTE`).
   * Consumo asíncrono con Axios e interceptores automáticos para Bearer JWT.
@@ -109,7 +109,11 @@ A continuación se detalla el inventario completo de herramientas, frameworks y 
   * Creación y gestión de pedidos con selección dinámica de catálogo, validación de stock y cálculo de totales.
   * Manejo integral de errores HTTP visibles en pantalla: `400 Bad Request` (stock insuficiente), `401 Unauthorized` (credenciales inválidas o expiración), `403 Forbidden` (pantalla de acceso denegado) y `404 Not Found`.
   * Configuración global de CORS en el backend Spring Boot para habilitar comunicación segura con `http://localhost:5173` (desarrollo) y `http://localhost:4173` (vista previa de producción).
-  * Compra directa para el rol `CLIENTE` desde el catálogo de productos.
+* **PROY (Semana 18 — Entrega Final Actual):**
+  * Persistencia principal consolidada en **MySQL (`tienda_pedidos`)** manteniendo perfil `h2` de respaldo para pruebas rápidas sin motor local.
+  * Flujo completo de compra directa para el rol **`CLIENTE`** desde el catálogo (`POST /api/orders`) con descuento atómico de stock en MySQL y seguimiento desde el panel `ADMIN`.
+  * Manejo de `400` ante parámetros faltantes o de tipo incorrecto y `409 Conflict` al intentar reactivar un pedido cancelado.
+  * Suite ampliada a **34 pruebas de backend**, **20 pruebas de frontend** y **17 casos en Postman (34 assertions)**.
 
 ### 3.1. Organización Modular del Frontend
 
@@ -209,10 +213,10 @@ tienda-frontend/src/
 
 | Script | Qué hace |
 | :--- | :--- |
-| `iniciar-backend-h2.bat` | Backend con base de datos H2 en memoria (**recomendado para la demo**) |
-| `1-iniciar-backend.bat` | Backend con MySQL (requiere MySQL corriendo) |
+| `1-iniciar-backend.bat` | Backend conectado a **MySQL** (`tienda_pedidos`, configuración principal) |
+| `iniciar-backend-h2.bat` | Backend con base de datos **H2** en memoria (respaldo rápido sin instalar MySQL) |
 | `2-iniciar-frontend.bat` | Frontend React + Vite |
-| `3-correr-pruebas.bat` | Pruebas del backend y del frontend |
+| `3-correr-pruebas.bat` | Pruebas del backend (JUnit) y del frontend (Vitest) |
 
 ### 6.1. Iniciar el Backend (Spring Boot)
 1. **Opción A (Con base de datos en memoria H2 - listo para probar sin instalar nada):**
@@ -260,20 +264,21 @@ Para ejecutar las pruebas automatizadas del frontend:
 cd tienda-frontend
 npm test
 ```
-Resultado: **`18 passed`** (100% de pruebas aprobadas). Incluye renderizado, CRUD y rechazo de stock/cantidades decimales y negativas, además de las rutas protegidas por rol (`PrivateRoute`), la configuración de rutas de `App` y la navegación del `Navbar` según el rol.
+Resultado: **`20 passed`** (100% de pruebas aprobadas). Incluye renderizado, CRUD de administrador, flujo de compra del rol `CLIENTE`, rechazo de stock/cantidades decimales y negativas, rutas protegidas por rol (`PrivateRoute`), configuración de rutas de `App` y navegación del `Navbar` según el rol.
 
 ### 7.3. Suite Automatizada en Postman (Newman)
-Con el backend en ejecución (preferiblemente con el perfil `h2`), correr la colección de 16 solicitudes y 30 comprobaciones:
+Con el backend en ejecución, correr la colección de 17 casos (18 peticiones HTTP) y 34 assertions:
 ```powershell
 npx newman run postman_collection.json --delay-request 200
 ```
-Resultado: **`30 passed, 0 failed`**.
+Resultado: **`34 passed, 0 failed`**.
 
 ### 7.4. Demostración de Errores HTTP Solicitados en la Rúbrica
 * **`401 Unauthorized`:** Ingresar credenciales erróneas en `/login` $\rightarrow$ La interfaz muestra el aviso *"Usuario o contraseña incorrectos. Verifica tus datos e inténtalo nuevamente."*.
-* **`400 Bad Request`:** Intentar crear un pedido con cantidad mayor al stock disponible $\rightarrow$ El backend rechaza la transacción y el frontend muestra alerta roja con el mensaje *"Stock insuficiente"*.
+* **`400 Bad Request`:** Intentar crear un pedido con cantidad mayor al stock disponible o enviar parámetros faltantes/inválidos $\rightarrow$ El backend rechaza la transacción y el frontend muestra alerta roja con el mensaje *"Stock insuficiente"*.
 * **`403 Forbidden`:** Iniciar sesión como `cliente` e intentar acceder manualmente a `http://localhost:5173/orders` $\rightarrow$ La guardia de rutas redirige a la pantalla `/forbidden` (Acceso Denegado).
 * **`404 Not Found`:** Consultar un producto inexistente (`GET /api/products/0`) $\rightarrow$ Retorna objeto JSON estructurado con estado 404.
+* **`409 Conflict`:** Intentar cambiar a `PAGADO` un pedido que ya fue `CANCELADO` (`PUT /api/orders/{id}/status?status=PAGADO`) $\rightarrow$ Retorna JSON `409 Conflict` impidiendo reactivarlo.
 
 ---
 
@@ -315,3 +320,19 @@ Resultado: **`30 passed, 0 failed`**.
 * **Errores HTTP centralizados:** `GlobalExceptionHandler` devuelve respuestas JSON uniformes para 400, 401, 404 y 409, que el frontend muestra en pantalla.
 * **Dos bases de datos según el uso:** MySQL como base principal y H2 en memoria (perfil `h2`) para la demo reproducible; las pruebas automatizadas siempre usan H2 y nunca tocan la base real.
 * **Configuración sensible por variables de entorno:** la conexión a la base de datos y el secreto JWT pueden sobrescribirse con `DB_USER`, `DB_PASSWORD` y `JWT_SECRET`.
+
+---
+
+## 11. Tabla de Equivalencias Técnicas (Angular vs. React)
+
+Dado que el frontend se implementó con **React 19 + Vite** manteniendo todos los conceptos arquitectónicos y de seguridad solicitados para Angular en el curso, se detalla la equivalencia técnica aplicada:
+
+| Área / Criterio | Enfoque Angular (Referencia) | Implementación en React (TiendaTech) |
+| :--- | :--- | :--- |
+| **Arquitectura SPA** | Componentes con `@Component`, Templates HTML y TypeScript modular. | Componentes funcionales en JSX (`Navbar`, `ProductsPage`, `OrdersPage`) con Vite. |
+| **Enrutamiento y Navegación** | `RouterModule`, `<router-outlet>` y arreglo `Routes`. | **React Router DOM 7** (`BrowserRouter`, `<Routes>` y `<Route>`). |
+| **Seguridad y Protección de Rutas** | `CanActivate` Guards (`AuthGuard`) para restringir rutas. | Componente `PrivateRoute` consumiendo `AuthContext` según sesión y rol (`ADMIN`/`CLIENTE`). |
+| **Integración de APIs (Cliente HTTP)** | `HttpClient` y `HttpClientModule` (RxJS Observables). | **Axios 1.21** con promesas asíncronas (`async/await`) en `src/services/`. |
+| **Manejo de Tokens e Interceptores** | `HttpInterceptor` para adjuntar `Authorization: Bearer <token>`. | **Axios Interceptor** en `src/services/api.js` que inyecta el JWT y gestiona respuestas `401`/`403`. |
+| **Formularios y Validaciones** | `ReactiveFormsModule` (`FormBuilder`, `FormGroup`, `Validators`). | Formularios controlados (`useState`) con `noValidate` y validaciones explícitas en pantalla. |
+| **Testing Frontend** | Jasmine + Karma. | **Vitest 3 + React Testing Library**. |

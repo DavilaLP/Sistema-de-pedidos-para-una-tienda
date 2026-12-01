@@ -671,6 +671,7 @@ export default function ProductsPage() {
                 e.preventDefault();
                 handleBuy();
               }}
+              noValidate
             >
               <div
                 style={{
