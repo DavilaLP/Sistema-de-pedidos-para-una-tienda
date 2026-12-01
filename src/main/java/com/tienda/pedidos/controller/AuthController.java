@@ -21,8 +21,10 @@ import java.util.Map;
 public class AuthController {
 
     public record LoginRequest(
-            @NotBlank @Size(max = 50) String username,
-            @NotBlank @Size(max = 100) String password) {
+            @NotBlank(message = "El nombre de usuario no puede estar vacío")
+            @Size(max = 50, message = "El nombre de usuario no puede superar los 50 caracteres") String username,
+            @NotBlank(message = "La contraseña no puede estar vacía")
+            @Size(max = 100, message = "La contraseña no puede superar los 100 caracteres") String password) {
     }
 
     private final AuthenticationManager authenticationManager;

@@ -59,6 +59,17 @@ public class ValidationTest {
     }
 
     @Test
+    public void login_WhenFieldsEmpty_ShouldReturnSpanishValidationMessages() throws Exception {
+        mockMvc.perform(post("/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Validation Error"))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("El nombre de usuario no puede estar vacío")))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("La contraseña no puede estar vacía")));
+    }
+
+    @Test
     @WithMockUser(roles = "ADMIN")
     public void updateOrderStatus_WhenStatusMissing_ShouldReturnBadRequest() throws Exception {
         mockMvc.perform(put("/api/orders/1/status"))
