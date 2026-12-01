@@ -1,0 +1,8 @@
+.git
+target
+tienda-frontend
+*.docx
+*.pdf
+*.bat
+.idea
+.vscode

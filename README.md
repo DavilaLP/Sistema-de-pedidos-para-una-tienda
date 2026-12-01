@@ -336,3 +336,41 @@ Dado que el frontend se implementó con **React 19 + Vite** manteniendo todos lo
 | **Manejo de Tokens e Interceptores** | `HttpInterceptor` para adjuntar `Authorization: Bearer <token>`. | **Axios Interceptor** en `src/services/api.js` que inyecta el JWT y gestiona respuestas `401`/`403`. |
 | **Formularios y Validaciones** | `ReactiveFormsModule` (`FormBuilder`, `FormGroup`, `Validators`). | Formularios controlados (`useState`) con `noValidate` y validaciones explícitas en pantalla. |
 | **Testing Frontend** | Jasmine + Karma. | **Vitest 3 + React Testing Library**. |
+
+---
+
+## 12. Despliegue (Render + Vercel)
+
+El sistema puede publicarse en internet con el **backend en Render** (contenedor Docker) y el **frontend en Vercel**. La demo local con los `.bat` sigue funcionando igual.
+
+| Parte | Servicio | URL |
+| :--- | :--- | :--- |
+| Backend (Spring Boot) | Render | _pendiente: agregar la URL tras publicar_ |
+| Frontend (React + Vite) | Vercel | _pendiente: agregar la URL tras publicar_ |
+
+### 12.1. Archivos de despliegue
+
+| Archivo | Función |
+| :--- | :--- |
+| `Dockerfile` y `.dockerignore` | Construyen y ejecutan el backend (Java 17) con el perfil `demo`. |
+| `src/main/resources/application-demo.properties` | Perfil `demo`: base H2 en memoria y consola H2 desactivada. |
+| `tienda-frontend/vercel.json` | Redirige todas las rutas a `index.html` para que `/orders` o `/products` no den 404 al recargar. |
+
+### 12.2. Variables de entorno
+
+| Servicio | Variable | Valor |
+| :--- | :--- | :--- |
+| Render | `JWT_SECRET` | Clave secreta larga (mínimo 32 caracteres), distinta a la del repositorio |
+| Render | `CORS_ALLOWED_ORIGINS` | URL pública del frontend en Vercel (sin `/` final) |
+| Vercel | `VITE_API_URL` | URL pública del backend en Render (sin `/` final) |
+
+`localhost:5173` y `localhost:4173` siguen permitidos en CORS, y si `VITE_API_URL` no está definida el frontend usa `http://localhost:8080`.
+
+### 12.3. Pasos para publicar
+1. **Render:** crear un *Web Service* desde el repositorio de GitHub con entorno **Docker**; definir `JWT_SECRET`. Copiar la URL generada.
+2. **Vercel:** importar el repositorio con la carpeta raíz `tienda-frontend` y definir `VITE_API_URL` con la URL de Render. Copiar la URL generada.
+3. **Render:** definir `CORS_ALLOWED_ORIGINS` con la URL de Vercel y reiniciar el servicio.
+
+### 12.4. Consideraciones
+* Con el perfil `demo` los datos viven en memoria: se reinician cada vez que el servicio se reinicia, y siempre se cargan los mismos productos y usuarios demo.
+* En el plan gratuito de Render el servicio puede tardar cerca de un minuto en responder la primera vez si estuvo inactivo.
