@@ -90,7 +90,7 @@ A continuación se detalla el inventario completo de herramientas, frameworks y 
 | **MySQL Server** | `8.0+` | SGBD Relacional | Base de datos principal (`tienda_pedidos`) para persistencia de usuarios, catálogo y órdenes. |
 | **MySQL Connector/J** | `8.3.0` | Driver JDBC | Conexión de bajo nivel entre Spring Boot y MySQL. |
 | **H2 Database** | `2.2.x` | BD en Memoria | Entorno aislado para pruebas automatizadas sin afectar la BD MySQL real, y base de la demo local (perfil `h2`). |
-| **JUnit 5 & Mockito** | `5.10` / `5.11` | Testing Unitario | Suite de 34 pruebas automatizadas bajo metodología TDD. |
+| **JUnit 5 & Mockito** | `5.10` / `5.11` | Testing Unitario | Suite de 35 pruebas automatizadas bajo metodología TDD. |
 | **Spring Test / MockMvc**| `3.3.0` | Testing Integración | Verificación de contratos HTTP y respuestas JSON en controladores. |
 | **Postman / Newman** | `v10+` / `v6+` | Pruebas de API | Colección automatizada de 17 casos (18 peticiones HTTP incluyendo pre-request de login) y 34 assertions (100% aprobadas). |
 | **Git / GitHub** | `2.x` | Control de Versiones | Historial progresivo continuo desde APF1 hasta la Entrega Final (PROY). |
@@ -113,7 +113,7 @@ A continuación se detalla el inventario completo de herramientas, frameworks y 
   * Persistencia principal consolidada en **MySQL (`tienda_pedidos`)** manteniendo perfil `h2` de respaldo para pruebas rápidas sin motor local.
   * Flujo completo de compra directa para el rol **`CLIENTE`** desde el catálogo (`POST /api/orders`) con descuento atómico de stock en MySQL y seguimiento desde el panel `ADMIN`.
   * Manejo de `400` ante parámetros faltantes o de tipo incorrecto y `409 Conflict` al intentar reactivar un pedido cancelado.
-  * Suite ampliada a **34 pruebas de backend**, **20 pruebas de frontend** y **17 casos en Postman (34 assertions)**.
+  * Suite ampliada a **35 pruebas de backend**, **20 pruebas de frontend** y **17 casos en Postman (34 assertions)**.
 
 ### 3.1. Organización Modular del Frontend
 
@@ -252,11 +252,11 @@ tienda-frontend/src/
 ## 7. Pruebas Automatizadas y Códigos de Error HTTP
 
 ### 7.1. Pruebas Unitarias de Backend (JUnit 5 + TDD)
-Para ejecutar las 34 pruebas automatizadas del backend:
+Para ejecutar las 35 pruebas automatizadas del backend:
 ```powershell
 mvn test
 ```
-Resultado: **`BUILD SUCCESS`** (100% de pruebas aprobadas sin fallos: 34 tests passed).
+Resultado: **`BUILD SUCCESS`** (100% de pruebas aprobadas sin fallos: 35 tests passed).
 
 ### 7.2. Pruebas Unitarias de Frontend (Vitest + React Testing Library)
 Para ejecutar las pruebas automatizadas del frontend:
@@ -345,8 +345,10 @@ El sistema puede publicarse en internet con el **backend en Render** (contenedor
 
 | Parte | Servicio | URL |
 | :--- | :--- | :--- |
-| Backend (Spring Boot) | Render | _pendiente: agregar la URL tras publicar_ |
-| Frontend (React + Vite) | Vercel | _pendiente: agregar la URL tras publicar_ |
+| Backend (Spring Boot) | Render | https://tienda-pedidos-api.onrender.com |
+| Frontend (React + Vite) | Vercel | https://tienda-pedidos-vercel.vercel.app |
+
+Para probar la aplicación publicada se usan las mismas credenciales demo de la sección 6.3.
 
 ### 12.1. Archivos de despliegue
 
