@@ -376,3 +376,14 @@ Para probar la aplicación publicada se usan las mismas credenciales demo de la 
 ### 12.4. Consideraciones
 * Con el perfil `demo` los datos viven en memoria: se reinician cada vez que el servicio se reinicia, y siempre se cargan los mismos productos y usuarios demo.
 * En el plan gratuito de Render el servicio puede tardar cerca de un minuto en responder la primera vez si estuvo inactivo.
+
+**13. Consideraciones finales y cierre del proyecto**
+El desarrollo del Sistema de Gestión de Inventario y Pedidos – TiendaTech representa la consolidación de los conocimientos y competencias adquiridos durante el curso de Desarrollo Web Integrado. A través de las etapas APF1, APF2, APF3 y la entrega final PROY, se logró construir una solución web integral que conecta la gestión de productos con el proceso de compra, utilizando tecnologías modernas y una arquitectura organizada.
+
+La implementación permitió automatizar actividades fundamentales del negocio, como el control de existencias, el registro de pedidos, el cálculo de importes y la actualización de estados. Asimismo, se incorporaron mecanismos de seguridad mediante autenticación JWT y control de acceso por roles, garantizando que cada usuario pueda realizar únicamente las operaciones correspondientes a sus permisos.
+
+Desde el punto de vista técnico, la integración de React, Spring Boot, MySQL y Spring Security permitió desarrollar una aplicación modular, mantenible y preparada para futuras ampliaciones. Los resultados de las pruebas automatizadas —35 pruebas de backend, 20 de frontend y 34 validaciones satisfactorias en Postman— respaldan el correcto funcionamiento de los componentes evaluados.
+
+Como proyección futura, se considera conveniente incorporar una base de datos persistente en la nube, reportes estadísticos, notificaciones de stock mínimo, integración con pasarelas de pago y herramientas de auditoría, con el propósito de acercar la solución a las necesidades de un entorno comercial en producción.
+
+En conclusión, TiendaTech cumple con el propósito de ofrecer una herramienta tecnológica para optimizar la administración de inventarios y pedidos, reducir errores operativos y mejorar el control de las actividades comerciales. El proyecto constituye una base funcional y escalable para la transformación digital de pequeños y medianos negocios, evidenciando la aplicación práctica de los conocimientos de desarrollo frontend, backend, persistencia, seguridad, integración y pruebas de software.
